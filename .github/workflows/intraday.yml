@@ -1,0 +1,32 @@
+name: Intraday paper worker
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 13,14 * * 1-5'
+    - cron: '43 15,17,19 * * 1-5'
+permissions:
+  contents: write
+concurrency:
+  group: intraday-paper-worker
+  cancel-in-progress: false
+jobs:
+  monitor:
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        shift: [1, 2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 238
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Monitor market and record simulated fills
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: |
+          git config user.name "leviebowman"
+          git config user.email "levib@vt.edu"
+          python3 intraday.py
