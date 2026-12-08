@@ -121,7 +121,12 @@ def main():
     today = now.astimezone(ET).date()
     sessions = calendar(today, today+dt.timedelta(days=12))
     day, opening, closing = next(row for row in sessions if row[2]>now)
-    if now < opening-12*MIN:
+    expected = state.get("next_open")
+    if expected:
+        expected_day = timestamp(expected).astimezone(ET).date().isoformat()
+        if expected_day < day and state.get("session") != expected_day:
+            state["last_missed_session"] = expected_day
+    if now < opening-25*MIN:
         # Avoid repeated deployments from backup triggers outside the session.
         if state.get("next_open") != opening.isoformat() or state["status"] != "Market closed":
             state.update(status="Market closed", next_open=opening.isoformat(), checked_at=now.isoformat())
