@@ -66,7 +66,7 @@ def step(state, now, opening, closing, end, bars, quotes):
             elif sym in bars:
                 series = bars[sym]
                 rising = series[-1] > sum(series)/len(series)
-                if rising and held:
+                if rising and held and state["allocations"][kind][sym] > 0:
                     continue
                 target = equity * state["allocations"][kind][sym]/ask if rising else 0
             else:
@@ -101,7 +101,7 @@ def git(*args, data=None):
 
 def restore():
     if git("ls-remote", "--heads", "origin", REF):
-        git("fetch", "-q", "origin", REF)
+        git("fetch", "-q", "--depth=1", "origin", REF)
         return json.loads(git("show", "FETCH_HEAD:state.json")), git("rev-parse", "FETCH_HEAD")
     return fresh(), None
 

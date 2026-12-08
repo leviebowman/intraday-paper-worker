@@ -38,4 +38,3 @@ def prices(start,end):
                 result.setdefault(row["t"][:10],{})[sym]=(row["o"],row["c"])
         if not page.get("next_page_token"):return result
         params["page_token"]=page["next_page_token"]
-
